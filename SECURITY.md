@@ -4,4 +4,4 @@ Use [GitHub private vulnerability reporting](https://github.com/mahmoudgammal/li
 
 Include the package version or commit, environment, impact and a minimal example using fictional data. Remove API keys, license keys, customer information and order details. If a key has been exposed, rotate it in Licentra.
 
-During preview, fixes target the latest code on main.
+Security fixes target the latest 1.x release. Include the installed version from `composer show licentra/laravel` in your report.

@@ -7,16 +7,15 @@ Issue a license for each paid order line, show customers their active sites and 
 
 [Store API](https://licentra.net/docs/api) · [Report a bug](https://github.com/mahmoudgammal/licentra-laravel/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## Install the preview
+## Installation
 
-Use Laravel 12 with PHP 8.2+ or Laravel 13 with PHP 8.3+. This preview is available via GitHub. Until the first Packagist release, run these commands in a test application.
+Use Laravel 12 with PHP 8.2+ or Laravel 13 with PHP 8.3+. Install the stable package from [Packagist](https://packagist.org/packages/licentra/laravel).
 
 ```sh
-composer config repositories.licentra vcs https://github.com/mahmoudgammal/licentra-laravel.git
-composer require "licentra/laravel:dev-main"
+composer require licentra/laravel
 ```
 
-Keep your application's Composer lock file under version control.
+Upgrading from the preview? Remove the custom VCS entry if you added it for the preview (`composer config --unset repositories.licentra`), then run `composer require "licentra/laravel:~1.0"`. Keep your application's Composer lock file under version control.
 
 Create an organization API key in [Licentra](https://licentra.net/docs/team). Store it in the Laravel server environment.
 
