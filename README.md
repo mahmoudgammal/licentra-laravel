@@ -101,7 +101,7 @@ Catch `Licentra\Laravel\LicentraException`. Its `status` is the HTTP status or n
 
 ## Publish signed updates
 
-Available on the development branch pending a stable release and the server migration. For automatic publishing from a private plugin repository see the [GitHub Action](publish/README.md).
+Available from version 1.1.0. Requires a Licentra server with the signed release publishing API enabled. For automatic publishing from a private plugin repository see the [GitHub Action](publish/README.md).
 
 For Laravel, register your plugin's existing verification key under the product's Laravel publishing channel. Store the resulting token in LICENTRA_RELEASE_TOKEN on the publisher only. The store key is independent. Refresh cached configuration after rotation.
 

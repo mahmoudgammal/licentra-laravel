@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-13
 
 - Publish signed plugin releases from Laravel with a dedicated product credential.
 - Add a composite GitHub Action for offline signatures or directory packaging and signing.

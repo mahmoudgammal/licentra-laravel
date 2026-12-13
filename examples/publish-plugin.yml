@@ -20,7 +20,7 @@ jobs:
           php-version: '8.3'
           extensions: zip, sodium, curl
           coverage: none
-      - uses: mahmoudgammal/licentra-laravel/publish@REPLACE_WITH_REVIEWED_COMMIT_SHA
+      - uses: mahmoudgammal/licentra-laravel/publish@ea41a3481d9f5dfad8ca1048a54a514eb1132b2b
         with:
           product: gallery-pro
           directory: plugin
