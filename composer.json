@@ -1,0 +1,53 @@
+{
+    "name": "licentra/laravel",
+    "description": "Issue, revoke and manage Licentra licenses from a Laravel storefront.",
+    "keywords": [
+        "licentra",
+        "laravel",
+        "licensing",
+        "woocommerce",
+        "wordpress"
+    ],
+    "license": "MIT",
+    "type": "library",
+    "support": {
+        "issues": "https://github.com/mahmoudgammal/licentra-laravel/issues",
+        "docs": "https://licentra.net/docs/api"
+    },
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^12.0 || ^13.0",
+        "illuminate/http": "^12.0 || ^13.0",
+        "illuminate/queue": "^12.0 || ^13.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "guzzlehttp/guzzle": "^7.9"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.5 || ^12.0 || ^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Licentra\\Laravel\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Licentra\\Laravel\\LicentraServiceProvider"
+            ],
+            "aliases": {
+                "Licentra": "Licentra\\Laravel\\Facades\\Licentra"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit tests"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    }
+}
