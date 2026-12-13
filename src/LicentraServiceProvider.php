@@ -21,6 +21,7 @@ final class LicentraServiceProvider extends ServiceProvider
             (string) $app['config']['licentra.base_url'],
             (int) $app['config']['licentra.timeout'],
             (int) $app['config']['licentra.retries'],
+            (string) $app['config']['licentra.release_token'],
         ));
     }
 

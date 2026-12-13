@@ -1,0 +1,66 @@
+name: Publish a Licentra plugin release
+description: Package and sign a plugin directory or upload a pre-signed ZIP.
+inputs:
+  dry-run:
+    description: Build and validate inputs locally without contacting Licentra
+    default: 'false'
+  product:
+    description: Licentra product slug
+    required: true
+  version:
+    description: Release version with an optional leading v
+    required: true
+  directory:
+    description: Dedicated distribution directory inside the workspace
+    required: false
+  archive:
+    description: Pre-signed ZIP inside the workspace
+    required: false
+  signature:
+    description: Detached base64 signature for the pre-signed ZIP
+    required: false
+  changelog:
+    description: Plain text release notes
+    required: false
+  minimum-plan:
+    description: Minimum plan slug
+    required: false
+  allow-trial:
+    description: Make this release available to trial licenses
+    default: 'false'
+  requires-wp:
+    description: Minimum WordPress version
+    required: false
+  tested-wp:
+    description: Tested WordPress version
+    required: false
+  requires-php:
+    description: Minimum PHP version
+    required: false
+outputs:
+  release-id:
+    description: Licentra release ID
+    value: ${{ steps.publish.outputs.id }}
+  sha256:
+    description: Published archive digest
+    value: ${{ steps.publish.outputs.sha256 }}
+runs:
+  using: composite
+  steps:
+    - id: publish
+      shell: bash
+      env:
+        ACTION_DIR: ${{ github.action_path }}
+        LC_DRY_RUN: ${{ inputs.dry-run }}
+        LC_PRODUCT: ${{ inputs.product }}
+        LC_VERSION: ${{ inputs.version }}
+        LC_DIRECTORY: ${{ inputs.directory }}
+        LC_ARCHIVE: ${{ inputs.archive }}
+        LC_SIGNATURE: ${{ inputs.signature }}
+        LC_CHANGELOG: ${{ inputs.changelog }}
+        LC_MINIMUM_PLAN: ${{ inputs.minimum-plan }}
+        LC_ALLOW_TRIAL: ${{ inputs.allow-trial }}
+        LC_REQUIRES_WP: ${{ inputs.requires-wp }}
+        LC_TESTED_WP: ${{ inputs.tested-wp }}
+        LC_REQUIRES_PHP: ${{ inputs.requires-php }}
+      run: php "$ACTION_DIR/publish.php"

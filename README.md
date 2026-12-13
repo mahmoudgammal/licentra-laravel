@@ -99,6 +99,27 @@ Catch `Licentra\Laravel\LicentraException`. Its `status` is the HTTP status or n
 - Site deactivation never retries automatically. Reload the license to check the current state before repeating a removal.
 - The default timeout is ten seconds per HTTP attempt. Adjust worker timeouts if you increase it. Use the final HTTPS API URL including `/api`. Redirects are disabled.
 
+## Publish signed updates
+
+Available on the development branch pending a stable release and the server migration. For automatic publishing from a private plugin repository see the [GitHub Action](publish/README.md).
+
+For Laravel, register your plugin's existing verification key under the product's Laravel publishing channel. Store the resulting token in LICENTRA_RELEASE_TOKEN on the publisher only. The store key is independent. Refresh cached configuration after rotation.
+
+```php
+use Licentra\Laravel\Facades\Licentra;
+
+$result = Licentra::publishRelease([
+    'product' => 'gallery-pro',
+    'version' => '1.2.0',
+    'file' => storage_path('app/private/gallery-pro.zip'),
+    'signature' => $detachedBase64Signature,
+    'changelog' => 'Fix gallery ordering.',
+    'allow_trial' => false,
+]);
+```
+
+Sign the final single-folder ZIP (up to 50 MiB) offline with sign-release.php. The signature covers the product slug, version and file digest. Optional fields include minimum_plan, requires_wp, tested_wp and requires_php. A successful response includes id, product, version, sha256 and status (published or existing). After an uncertain network outcome, resend identical bytes and metadata. A conflict requires review. Never pass an untrusted path or expose the token to WordPress clients.
+
 ## Development
 
 Run `composer install`, `composer validate --strict`, `composer test` and `composer audit`. Tests use Testbench and fake HTTP responses.

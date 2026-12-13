@@ -20,8 +20,9 @@ final class Client
         private readonly string $baseUrl = 'https://licentra.net/api',
         private readonly int $timeout = 10,
         private readonly int $retries = 2,
+        #[SensitiveParameter] private readonly string $releaseToken = '',
     ) {
-        if (!preg_match('/^\S+$/D', $apiKey)) {
+        if ($releaseToken === '' && !preg_match('/^\S+$/D', $apiKey)) {
             throw new InvalidArgumentException('Configure LICENTRA_API_KEY.');
         }
         if (!filter_var($baseUrl, FILTER_VALIDATE_URL) || parse_url($baseUrl, PHP_URL_SCHEME) !== 'https'
@@ -106,6 +107,38 @@ final class Client
         }
     }
 
+    /** @return array{id:int,product:string,version:string,sha256:string,status:string} */
+    public function publishRelease(#[SensitiveParameter] array $release): array
+    {
+        if (!preg_match('/^lcr_[a-f0-9]{64}$/D', $this->releaseToken)) {
+            throw new InvalidArgumentException('Configure a product-specific LICENTRA_RELEASE_TOKEN.');
+        }
+        $upload = new ReleaseUpload($release);
+        $stream = fopen($upload->file, 'rb');
+        if (!$stream) {
+            throw new InvalidArgumentException('Unable to open ZIP.');
+        }
+
+        try {
+            $response = $this->http->acceptJson()->withoutRedirecting()
+                ->connectTimeout(5)->timeout(max(120, $this->timeout))
+                ->withToken($this->releaseToken)
+                ->attach('file', $stream, $upload->product.'.zip', ['Content-Type' => 'application/zip'])
+                ->post(rtrim($this->baseUrl, '/').$upload->path(), $upload->fields);
+        } catch (ConnectionException) {
+            throw new LicentraException(null, true);
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }
+        if (!$response->successful() || !$upload->matches($response->json())) {
+            throw new LicentraException($response->status(), in_array($response->status(), [408, 429, 500, 502, 503, 504], true));
+        }
+
+        return $response->json();
+    }
+
     private function segment(#[SensitiveParameter] string $value): string
     {
         if (!preg_match('/^[A-Za-z0-9_-]+$/D', $value)) {
@@ -117,6 +150,9 @@ final class Client
 
     private function request(string $method, #[SensitiveParameter] string $path, #[SensitiveParameter] array $data = [], bool $replay = true): array
     {
+        if (!preg_match('/^\S+$/D', $this->apiKey)) {
+            throw new InvalidArgumentException('Configure LICENTRA_API_KEY.');
+        }
         for ($attempt = 0; ; $attempt++) {
             try {
                 $response = $this->http->asJson()->acceptJson()->withoutRedirecting()

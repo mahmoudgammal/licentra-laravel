@@ -1,0 +1,31 @@
+name: Publish plugin to Licentra
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    environment: licentra-production
+    concurrency: licentra-gallery-pro
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.3'
+          extensions: zip, sodium, curl
+          coverage: none
+      - uses: mahmoudgammal/licentra-laravel/publish@REPLACE_WITH_REVIEWED_COMMIT_SHA
+        with:
+          product: gallery-pro
+          directory: plugin
+          version: ${{ github.event.release.tag_name }}
+          changelog: ${{ github.event.release.body }}
+        env:
+          LICENTRA_RELEASE_TOKEN: ${{ secrets.LICENTRA_RELEASE_TOKEN }}
+          LICENTRA_SIGNING_KEY: ${{ secrets.LICENTRA_SIGNING_KEY }}

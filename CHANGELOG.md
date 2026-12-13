@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Publish signed plugin releases from Laravel with a dedicated product credential.
+- Add a composite GitHub Action for offline signatures or directory packaging and signing.
+
 ## 1.0.0 — 2026-12-13
 
 - Laravel service provider, facade and injectable client for six Licentra store endpoints.
