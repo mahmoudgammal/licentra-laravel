@@ -5,3 +5,4 @@
 /.gitattributes export-ignore
 /.editorconfig export-ignore
 /CONTRIBUTING.md export-ignore
+/AGENTS.md export-ignore

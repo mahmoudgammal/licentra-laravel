@@ -13,10 +13,10 @@ Use Laravel 12 with PHP 8.2+ or Laravel 13 with PHP 8.3+. This preview is availa
 
 ```sh
 composer config repositories.licentra vcs https://github.com/mahmoudgammal/licentra-laravel.git
-composer require "licentra/laravel:dev-codex/laravel-store-sdk"
+composer require "licentra/laravel:dev-main"
 ```
 
-After merge, use `dev-main` instead of the preview branch. Keep your application's Composer lock file under version control.
+Keep your application's Composer lock file under version control.
 
 Create an organization API key in [Licentra](https://licentra.net/docs/team). Store it in the Laravel server environment.
 
