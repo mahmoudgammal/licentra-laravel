@@ -26,9 +26,27 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php }}
+          extensions: zip, sodium, curl
           coverage: none
           tools: composer:v2
       - run: composer validate --strict
       - run: composer update --with "orchestra/testbench:^${{ matrix.testbench }}.0" --prefer-dist --no-interaction --no-progress
       - run: composer audit
       - run: composer test
+      - name: Generate disposable plugin and signing key
+        run: |
+          mkdir fixture-plugin
+          printf '<?php\n/*\nPlugin Name: Fixture\nVersion: 1.0.0\n*/\n' > fixture-plugin/fixture.php
+          php -r 'echo "LICENTRA_SIGNING_KEY=".base64_encode(sodium_crypto_sign_secretkey(sodium_crypto_sign_keypair())).PHP_EOL;' >> "$GITHUB_ENV"
+      - name: Smoke test composite action without publishing
+        id: package
+        uses: ./publish
+        with:
+          product: fixture
+          version: v1.0.0
+          directory: fixture-plugin
+          dry-run: 'true'
+      - name: Check archive digest
+        run: test "${#DIGEST}" -eq 64
+        env:
+          DIGEST: ${{ steps.package.outputs.sha256 }}
