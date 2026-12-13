@@ -1,0 +1,27 @@
+name: Bug report
+description: Report unexpected SDK behavior
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove credentials, license keys and personal data. Use private reporting for security issues.
+  - type: input
+    id: versions
+    attributes:
+      label: Package, Laravel and PHP versions
+      placeholder: Commit SHA, Laravel 12.x, PHP 8.3
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal steps using fake data
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual results
+      description: Include the HTTP status or exception class if available.
+    validations:
+      required: true
