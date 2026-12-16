@@ -71,7 +71,7 @@ Catalog and customer methods return arrays. Revocation and site removal return v
 
 ## Trial, renewal and upgrade payments
 
-These methods are on main pending the next stable release. Deploy a server with the license lifecycle routes first. Resolve email and license ownership on the server. Use a unique reference for each order line and keep it identical on retries.
+Available from version 1.2.0. Deploy a server with the license lifecycle routes first. Resolve email and license ownership on the server. Use a unique reference for each order line and keep it identical on retries.
 
 ```php
 $buyer = ['product_id' => 'gallery', 'email' => $customer->email];
