@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 — 2026-12-16
 
 - Add agency trials, same-key renewals, plan upgrades, trial conversion and reversal of refunded changes.
 
