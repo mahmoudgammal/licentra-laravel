@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add agency trials, same-key renewals, plan upgrades, trial conversion and reversal of refunded changes.
+
 ## 1.1.0 — 2026-12-13
 
 - Publish signed plugin releases from Laravel with a dedicated product credential.

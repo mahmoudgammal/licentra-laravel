@@ -37,6 +37,31 @@ final class ClientTest extends TestCase
         Http::preventStrayRequests();
     }
 
+    public function test_trial_conversion_renewal_and_refund_use_the_same_key(): void
+    {
+        Http::fakeSequence()->push(['expires_at' => '2026-12-30'] + self::LICENSE)
+            ->push(['status' => 'converted'] + self::LICENSE)
+            ->pushStatus(503)->push(['status' => 'existing'] + self::LICENSE)
+            ->push(['status' => 'reversed'] + self::LICENSE);
+        $trial = Licentra::createAgencyTrial(['plan' => 'agency', 'days' => 14] + self::ORDER);
+        $sale = ['license_key' => $trial->key, 'external_ref' => 'sale', 'plan' => 'agency'] + self::ORDER;
+        self::assertSame('converted', Licentra::upgradeLicense($sale)->status);
+        $renew = ['external_ref' => 'new-year'] + $sale;
+        self::assertSame('existing', Licentra::renewLicense($renew)->status);
+        self::assertSame('reversed', Licentra::reverseLicenseChange($renew)->status);
+        Http::assertSentCount(5);
+        self::assertSame('trial', Http::recorded()[0][0]['type']);
+        foreach (['create', 'upgrade', 'renew', 'renew', 'reverse'] as $index => $path) {
+            self::assertSame(self::BASE.'license/'.$path, Http::recorded()[$index][0]->url());
+        }
+    }
+
+    public function test_renewal_requires_a_stable_payment_reference(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Licentra::renewLicense(['license_key' => 'demo-123', 'external_ref' => ''] + self::ORDER);
+    }
+
     public function test_issue_retries_with_identical_reference_and_dispatches_result(): void
     {
         Event::fake([LicenseIssued::class]);
