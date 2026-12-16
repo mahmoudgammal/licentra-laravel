@@ -58,6 +58,54 @@ final class Client
         return $license;
     }
 
+    public function createAgencyTrial(#[SensitiveParameter] array $order): LicenseResult
+    {
+        if (empty($order['plan']) || !is_int($order['days'] ?? null) || $order['days'] < 1 || $order['days'] > 365) {
+            throw new InvalidArgumentException('Provide a trial plan and 1 to 365 days.');
+        }
+
+        return $this->createLicense(['type' => 'trial'] + $order);
+    }
+
+    public function renewLicense(#[SensitiveParameter] array $payment): LicenseResult
+    {
+        return $this->changeLicense('renew', $payment, ['renewed', 'existing']);
+    }
+
+    public function upgradeLicense(#[SensitiveParameter] array $payment): LicenseResult
+    {
+        return $this->changeLicense('upgrade', $payment, ['upgraded', 'converted', 'existing']);
+    }
+
+    public function reverseLicenseChange(#[SensitiveParameter] array $payment): LicenseResult
+    {
+        return $this->changeLicense('reverse', $payment, ['reversed']);
+    }
+
+    private function changeLicense(string $operation, #[SensitiveParameter] array $payment, array $statuses): LicenseResult
+    {
+        $required = ['product_id', 'email', 'license_key', 'external_ref'];
+        if ($operation === 'upgrade') {
+            $required[] = 'plan';
+        }
+        foreach ($required as $field) {
+            $value = $payment[$field] ?? null;
+            if (!is_string($value) || $value === '' || trim($value) !== $value) {
+                throw new InvalidArgumentException("Invalid payment field: $field.");
+            }
+        }
+        if (mb_strlen($payment['external_ref']) > 191) {
+            throw new InvalidArgumentException('Payment reference exceeds 191 characters.');
+        }
+        $data = $this->request('POST', 'license/'.$operation, $payment);
+        if (($data['license_key'] ?? null) !== $payment['license_key']
+            || !is_string($data['expires_at'] ?? null) || !in_array($data['status'] ?? null, $statuses, true)) {
+            throw new LicentraException(200);
+        }
+
+        return new LicenseResult($data['license_key'], $data['status'], $data['expires_at']);
+    }
+
     public function revokeLicense(#[SensitiveParameter] string $key): void
     {
         $data = $this->request('POST', 'license/revoke', ['license_key' => $key]);

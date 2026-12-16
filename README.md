@@ -69,6 +69,36 @@ Licentra::revokeLicense($item->license_key);
 
 Catalog and customer methods return arrays. Revocation and site removal return void on success. For constructor injection, type-hint `Licentra\Laravel\Client`. Keep the API key on the server. Redact HTTP headers, URLs and response bodies in tracing tools because they may contain license keys and email addresses.
 
+## Trial, renewal and upgrade payments
+
+These methods are on main pending the next stable release. Deploy a server with the license lifecycle routes first. Resolve email and license ownership on the server. Use a unique reference for each order line and keep it identical on retries.
+
+```php
+$buyer = ['product_id' => 'gallery', 'email' => $customer->email];
+$trial = Licentra::createAgencyTrial($buyer + [
+    'plan' => 'agency', 'days' => 14, 'external_ref' => 'shop:trial:42',
+]);
+
+// After confirmed payment, convert the same key.
+$identity = $buyer + ['license_key' => $trial->key];
+Licentra::upgradeLicense($identity + [
+    'plan' => 'starter', 'expected_type' => 'trial', 'external_ref' => 'shop:113:1',
+]);
+
+// Each subsequent payment uses its own reference.
+$renewal = $identity + ['plan' => 'starter', 'external_ref' => 'shop:158:1'];
+Licentra::renewLicense($renewal);
+$upgrade = $identity + ['plan' => 'agency', 'expected_type' => 'paid', 'external_ref' => 'shop:204:1'];
+Licentra::upgradeLicense($upgrade);
+
+// Only if the upgrade is refunded, reuse its original reference.
+Licentra::reverseLicenseChange($upgrade);
+```
+
+Trial duration is independent of the paid term. One trial is allowed per email and product. Conversion starts the paid term on payment. Paid upgrades must increase the plan rank, preserve the current expiry and accommodate the current site allowance. A renewal adds the current plan duration or an explicit positive days value to the later of now and expiry. Lifetime and blocked licenses cannot renew.
+
+Reversals restore the prior terms of the latest outstanding change. Review conflicts (HTTP 409) manually. Revoking the original key would block all its sites.
+
 ## Queue fulfillment
 
 For asynchronous checkout, register a listener for `LicenseIssued` in your application, then dispatch the job instead of issuing synchronously.
